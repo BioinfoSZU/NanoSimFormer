@@ -85,6 +85,55 @@ docker run --rm -it --gpus=all -v ${EXAMPLE_DIR}:${EXAMPLE_DIR} --ipc=host \
   chobits323/nano-sim:latest python -m nano_signal_simulator simulate -h
 ```
 
+### Subcommand Options
+```text
+usage: python -m nano_signal_simulator simulate [-h] --input INPUT --output OUTPUT [--prefix PREFIX] [--basecall] [--emit-bam] --mode {Reference,Read} [--coverage COVERAGE] [--sample-reads SAMPLE_READS] [--sample-output SAMPLE_OUTPUT]
+                                                [--trans-profile TRANS_PROFILE] [--gpu GPU] [--batch-size BATCH_SIZE] [--config CONFIG] --preset {ont_r1041_dna_5khz,ont_rna004_4khz} [--noise-stdv NOISE_STDV] [--duration-stdv DURATION_STDV]
+                                                [--mean-read-length MEAN_READ_LENGTH] [--min-read-length MIN_READ_LENGTH] [--max-read-length MAX_READ_LENGTH] [--length-dist-mode {stat,expon}] [--seed SEED] [--multi-gpu] [--gpus GPUS]
+                                                [--version]
+
+Nanopore sequencing signal simulator
+
+options:
+  -h, --help            show this help message and exit
+  --input INPUT         FASTA file path for reference (genome or transcriptome) simulation; FASTQ file path for basecalled read simulation
+  --output OUTPUT       output directory
+  --prefix PREFIX       output prefix (default: simulate)
+  --basecall            enable basecalling simulated reads (default: False)
+  --emit-bam            basecalling simulated reads are stored in BAM files (default: False)
+  --mode {Reference,Read}
+                        (Reference or Read) simulation mode
+  --coverage COVERAGE   sequencing coverage (default: 1)
+  --sample-reads SAMPLE_READS
+                        number of reads to simulate (default: -1)
+  --sample-output SAMPLE_OUTPUT
+                        output sampled reads (FASTA format) from reference (default: None)
+  --trans-profile TRANS_PROFILE
+                        3-column TSV file for simulating transcripts with specific abundance and truncation (default: None)
+  --gpu GPU             GPU device id (default: 0)
+  --batch-size BATCH_SIZE
+                        batch size (default: 64)
+  --config CONFIG       model configuration file (default: None)
+  --preset {ont_r1041_dna_5khz,ont_rna004_4khz}
+                        ont platform preset
+  --noise-stdv NOISE_STDV
+                        noise sampler standard deviation (default: None)
+  --duration-stdv DURATION_STDV
+                        duration sampler standard deviation (default: None)
+  --mean-read-length MEAN_READ_LENGTH
+                        mean read length (default: None)
+  --min-read-length MIN_READ_LENGTH
+                        min read length (default: 40)
+  --max-read-length MAX_READ_LENGTH
+                        max read length (default: None)
+  --length-dist-mode {stat,expon}
+                        simulated read length using exponential distribution or statistical model derived from the HG002 R10.4.1 sample (default: stat)
+  --seed SEED           random seed (default: 42)
+  --multi-gpu           enable multi-GPU inference using all available GPUs (default: False)
+  --gpus GPUS           comma-separated GPU ids for multi-GPU inference, e.g. "0,1,2"
+  --version             show program's version number and exit
+```
+
 ### DNA Sequencing Simulation Examples (R10.4.1)
 
 #### Reference-Based Simulation
@@ -232,14 +281,69 @@ The dataset consists of four NumPy files in the output directory:
 | `sequence_length.npy` | `(N,)`                   | `int32`   | Actual (unpadded) sequence length per chunk              |
 | `dwells.npy`          | `(N, max_chunk_seq_len)` | `int32`   | Per-base dwell times (samples), sum = `signal_chunk_len` |
 
-### Chemistry-Dependent Defaults
+### Subcommand Options
+```text
+usage: python -m nano_signal_simulator create_dataset [-h] --bam BAM --pod5 POD5 --kmer_model KMER_MODEL --output OUTPUT --chemistry {dna_r1041,rna004} [--pa_shift PA_SHIFT] [--pa_scale PA_SCALE] [--min_identity MIN_IDENTITY]
+                                                      [--min_quality MIN_QUALITY] [--min_align_ratio MIN_ALIGN_RATIO] [--min_aligned_read_len MIN_ALIGNED_READ_LEN] [--min_mapq MIN_MAPQ] [--chrom_ids CHROM_IDS [CHROM_IDS ...]]
+                                                      [--signal_chunk_len SIGNAL_CHUNK_LEN] [--max_chunk_seq_len MAX_CHUNK_SEQ_LEN] [--min_chunk_seq_len MIN_CHUNK_SEQ_LEN] [--min_dwell MIN_DWELL] [--max_dwell MAX_DWELL]
+                                                      [--max_chunks MAX_CHUNKS] [--max_reads MAX_READS] [--seed SEED]
 
-Parameters are automatically tuned based on sequencing speed:
+Create NanoSimFormer training dataset from aligned BAM and POD5 files.
 
-| Chemistry   | Sample Rate | Seq Speed | Signal Chunk | Expected Bases | Min Seq Len | Max Seq Len |
-|-------------|-------------|-----------|--------------|----------------|-------------|-------------|
-| `dna_r1041` | 5000 Hz     | 400 bp/s  | 5000         | 400            | 300         | 500         |
-| `rna004`    | 4000 Hz     | 130 bp/s  | 4000         | 130            | 97          | 162         |
+options:
+  -h, --help            show this help message and exit
+
+Required arguments:
+  --bam BAM             Path to the aligned BAM file (must be indexed with 'samtools index'). (default: None)
+  --pod5 POD5           Path to the POD5 file or directory containing POD5 files. (default: None)
+  --kmer_model KMER_MODEL
+                        Path to the official k-mer level table for signal refinement (e.g., 'dna_r10.4.1_e8.2_400bps/9mer_levels_v1.txt'). (default: None)
+  --output OUTPUT       Output directory for the generated .npy dataset files. (default: None)
+
+Chemistry and normalization:
+  --chemistry {dna_r1041,rna004}
+                        Sequencing chemistry. Determines default signal chunk length, PA normalization values, and read orientation. (default: dna_r1041)
+  --pa_shift PA_SHIFT   Picoampere shift for z-normalization. If not provided, uses chemistry default (DNA R10.4.1: 93.69239463939118, RNA004: 80.8758975922949). (default: None)
+  --pa_scale PA_SCALE   Picoampere scale for z-normalization. If not provided, uses chemistry default (DNA R10.4.1: 23.506745239082388, RNA004: 17.26975967138176). (default: None)
+
+Read quality filters:
+  --min_identity MIN_IDENTITY
+                        Minimum alignment identity to include a read. (default: 0.99)
+  --min_quality MIN_QUALITY
+                        Minimum mean Q-score to include a read. (default: 20.0)
+  --min_align_ratio MIN_ALIGN_RATIO
+                        Minimum alignment ratio (1 - clipped_fraction). (default: 0.995)
+  --min_aligned_read_len MIN_ALIGNED_READ_LEN
+                        Minimum aligned read length (bases). (default: 1000)
+  --min_mapq MIN_MAPQ   Minimum mapping quality (MAPQ). (default: 1)
+  --chrom_ids CHROM_IDS [CHROM_IDS ...]
+                        Restrict to specific chromosome IDs (e.g., chr1 chr2). If not specified, all chromosomes are used. (default: None)
+
+Chunk extraction:
+  --signal_chunk_len SIGNAL_CHUNK_LEN
+                        Fixed signal chunk length in samples. Default: 5000 for DNA R10.4.1 (5 kHz), 4000 for RNA004 (4 kHz). (default: None)
+  --max_chunk_seq_len MAX_CHUNK_SEQ_LEN
+                        Maximum number of bases per chunk. Default: auto-computed as int(1.25 × expected_bases). DNA R10.4.1: 500, RNA004: 162. (default: None)
+  --min_chunk_seq_len MIN_CHUNK_SEQ_LEN
+                        Minimum number of bases per chunk. Default: auto-computed as int(0.75 × expected_bases). DNA R10.4.1: 300, RNA004: 97. (default: None)
+  --min_dwell MIN_DWELL
+                        Minimum per-base dwell time (signal samples). (default: 4)
+  --max_dwell MAX_DWELL
+                        Maximum per-base dwell time (signal samples). (default: 256)
+  --max_chunks MAX_CHUNKS
+                        Maximum number of chunks to keep (randomly subsampled). If not specified, all extracted chunks are saved. (default: None)
+  --max_reads MAX_READS
+                        Maximum number of reads to process (randomly subsampled after filtering). Useful for quick previews or debugging. If not specified, all filtered reads are used. (default: None)
+
+Execution:
+  --seed SEED           Random seed for reproducible subsampling. (default: 42)
+```
+Some parameters are automatically tuned based on sequencing pore type:
+
+| Chemistry   | Sample Rate | Seq Speed | Default Signal Chunk | Expected Bases | Min Seq Len | Max Seq Len |
+|-------------|-------------|-----------|----------------------|----------------|-------------|-------------|
+| `dna_r1041` | 5000 Hz     | 400 bp/s  | 5000                 | 400            | 300         | 500         |
+| `rna004`    | 4000 Hz     | 130 bp/s  | 4000                 | 130            | 97          | 162         |
 
 ### Usage Example
 
@@ -274,7 +378,20 @@ python -m nano_signal_simulator create_dataset \
 
 ## 🔍 Dataset Visualization (`visualize`)
 
-An interactive web-based viewer for inspecting training chunks. Designed for remote machines with SSH port forwarding.
+An interactive web-based viewer for inspecting training dataset. Designed for remote machines with SSH port forwarding.
+
+### Subcommand Options
+```text
+usage: python -m nano_signal_simulator visualize [-h] --data_dir DATA_DIR [--port PORT] [--host HOST]
+
+NanoSimFormer Dataset Visualizer — interactive web viewer for training chunks. Bind to 0.0.0.0 for SSH tunnelling.
+
+options:
+  -h, --help           show this help message and exit
+  --data_dir DATA_DIR  Path to directory containing signal.npy, sequence.npy, sequence_length.npy, and dwells.npy. (default: None)
+  --port PORT          Port to serve on. Forward via: ssh -L <port>:localhost:<port> user@host (default: 8765)
+  --host HOST          Host to bind to. Use 0.0.0.0 for remote access. (default: 0.0.0.0)
+```
 
 ### Usage
 
@@ -285,7 +402,7 @@ python -m nano_signal_simulator visualize --data_dir /path/to/dataset --port 876
 # On your local machine, forward the port:
 ssh -L 8765:localhost:8765 user@remote_ip
 
-# Then open in your browser:
+# Then open in your browser on local machine:
 # http://localhost:8765
 ```
 
@@ -299,6 +416,34 @@ Train a NanoSimFormer model using basecaller-guided loss. Training uses multi-GP
 
 1. A prepared dataset from `create_dataset`
 2. A pre-trained basecalling model — use `--preset` to load official ONT basecalling models (pre-installed in the Docker image; for non-Docker usage, run `bonito download --models` first), or provide a custom `--calling_model` directory
+
+### Subcommand Options
+```text
+usage: python -m nano_signal_simulator train [-h] --dataset DATASET --output OUTPUT [--preset {dna_r1041,rna004}] [--calling_model CALLING_MODEL] [--caller_name CALLER_NAME] [--batch-size BATCH_SIZE] [--epochs EPOCHS] [--lr LR]
+                                             [--save_every_steps SAVE_EVERY_STEPS] [--log_freq LOG_FREQ] [--num_workers NUM_WORKERS] [--seed SEED] [--ngpus NGPUS]
+
+options:
+  -h, --help            show this help message and exit
+  --dataset DATASET     Training dataset directory (default: None)
+  --output OUTPUT       Output directory for logger and weights (default: None)
+  --preset {dna_r1041,rna004}
+                        Supported sequencing preset (default: None)
+  --calling_model CALLING_MODEL
+                        Directory of basecalling model (default: None)
+  --caller_name CALLER_NAME
+                        Class name of implemented basecaller (default: ONTBasecaller)
+  --batch-size BATCH_SIZE
+                        Total batch size (default: 64)
+  --epochs EPOCHS       Number of epochs (default: 1)
+  --lr LR               Learning rate (default: 0.0002)
+  --save_every_steps SAVE_EVERY_STEPS
+                        Save checkpoint every steps (default: None)
+  --log_freq LOG_FREQ   Logging step frequency (default: 1)
+  --num_workers NUM_WORKERS
+                        Number of workers (default: 0)
+  --seed SEED           Seed (default: 42)
+  --ngpus NGPUS         Number of GPUs used (default: 1)
+```
 
 ### Usage Example
 
