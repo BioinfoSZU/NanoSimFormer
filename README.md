@@ -368,7 +368,7 @@ class BaseCaller(ABC):
         pass
 ```
 
-**Example: Adding a new basecaller implementation **
+**Example: Adding a new basecaller implementation**
 
 ```python
 class NewBasecaller(BaseCaller):
