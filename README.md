@@ -198,7 +198,8 @@ python -m nano_signal_simulator simulate \
 ```
 
 #### Full Pipeline (Signal simulation + Basecalling) 
-Use `--basecall` option to automatically run [Dorado](https://github.com/nanoporetech/dorado) that basecalling the reads into a FASTQ file after signal simulation.
+The `--basecall` option automatically runs [Dorado](https://github.com/nanoporetech/dorado) to basecall the simulated reads into a FASTQ file after signal simulation. This option is currently only available for **Docker users** (Dorado is pre-installed in the Docker image).
+For non-Docker users, you can install [Dorado](https://github.com/nanoporetech/dorado) separately and run basecalling on the output POD5 file yourself.
 Use `--emit-bam` together with `--basecall` to output basecalled results in BAM format instead of FASTQ.
 
 ```shell 
@@ -396,8 +397,21 @@ options:
 ### Usage
 
 ```shell
-# On the remote machine:
+# On the remote machine (non-Docker):
 python -m nano_signal_simulator visualize --data_dir /path/to/dataset --port 8765
+
+# On your local machine, forward the port:
+ssh -L 8765:localhost:8765 user@remote_ip
+
+# Then open in your browser on local machine:
+# http://localhost:8765
+```
+
+For **Docker users** running visualization on a remote machine, use Docker port forwarding with `-p`:
+```shell
+# On the remote machine (Docker):
+docker run --rm -it -v /path/to/dataset:/data -p 8765:8765 \
+  chobits323/nano-sim:v1.1 python -m nano_signal_simulator visualize --data_dir /data --port 8765
 
 # On your local machine, forward the port:
 ssh -L 8765:localhost:8765 user@remote_ip
