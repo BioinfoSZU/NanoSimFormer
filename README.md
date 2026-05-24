@@ -505,7 +505,7 @@ As long as your training data follows this format, NanoSimFormer can be retraine
 
 ### Step 2: Implement a New Basecaller Class
 
-The training pipeline uses a pluggable basecaller interface. To support a new basecaller, implement the `BaseCaller` abstract class in `train.py`:
+The training pipeline uses a pluggable basecaller interface. To support a new basecaller, implement the `BaseCaller` abstract class in [`train.py`](nano_signal_simulator/train.py):
 
 ```python
 from abc import ABC, abstractmethod
@@ -518,7 +518,7 @@ class BaseCaller(ABC):
 
     @abstractmethod
     def basecalling_loss(self, model, x, targets, target_lengths):
-        """Compute the CTC loss for the basecaller on the given signal."""
+        """Compute the basecalling loss for the basecaller on the given signal."""
         pass
 ```
 
