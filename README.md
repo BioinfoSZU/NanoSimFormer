@@ -28,15 +28,24 @@ Alternatively, you can install NanoSimFormer in a [conda](https://www.anaconda.c
 ```shell
 conda create -n nanosim -c conda-forge python==3.10
 conda activate nanosim
+pip install nanosimformer -i https://pypi.org/simple --extra-index-url https://download.pytorch.org/whl/cu126
 
 # install flash-attn
 wget https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.4.17/flash_attn-2.7.4.post1+cu126torch2.9-cp310-cp310-linux_x86_64.whl
 pip install flash_attn-2.7.4.post1+cu126torch2.9-cp310-cp310-linux_x86_64.whl
-
-pip install nanosimformer --index-url https://download.pytorch.org/whl/cu126
 ```
 
-**Note:** The Docker image already contains all required pre-trained model files. If you wish to obtain the model files separately (e.g., for non-Docker usage), you can download them from [Zenodo](https://doi.org/10.5281/zenodo.18942634) and place them in the `nano_signal_simulator/models/` directory.
+**Note:** The Docker image already contains all required pre-trained model files. For pip/conda installations, download the model checkpoints from [Zenodo](https://doi.org/10.5281/zenodo.20364515) and unzip them to the package install path, following the instructions below:
+
+```shell
+# Find the package install path
+python -c "import nano_signal_simulator; print(nano_signal_simulator.__path__[0])"
+# Example output: /home/xsh/anaconda3/envs/nanosim/lib/python3.10/site-packages/nano_signal_simulator
+
+# Download and unzip model checkpoints
+wget https://zenodo.org/records/20364515/files/models.zip
+unzip models.zip -d $(python -c "import nano_signal_simulator; print(nano_signal_simulator.__path__[0])")
+```
 
 -----
 

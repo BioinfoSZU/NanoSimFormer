@@ -40,6 +40,7 @@ setup(
         "numpy",
         "torch==2.9",
         "torchtune",
+        "torchao"
         "tqdm",
         "pysam",
         "pod5",

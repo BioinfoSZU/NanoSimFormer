@@ -9,12 +9,12 @@ import torch
 import torch.nn as nn
 import torch.distributed as dist
 import torch.multiprocessing as mp
-from model import Model
+from .model import Model
 from abc import ABC, abstractmethod
 from torch.nn.parallel import DistributedDataParallel as DDP
 from torch.utils.tensorboard import SummaryWriter
 from bonito.schedule import linear_warmup_cosine_decay
-from dataset import SimulationDataset
+from .dataset import SimulationDataset
 from tqdm import tqdm
 
 
