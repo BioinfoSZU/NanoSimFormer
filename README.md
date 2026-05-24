@@ -82,7 +82,7 @@ EXAMPLE_DIR="[WORKING_DIRECTORY_OF_EXAMPLE_DATA]"  # absolute path
 
 # Print help
 docker run --rm -it --gpus=all -v ${EXAMPLE_DIR}:${EXAMPLE_DIR} --ipc=host \
-  chobits323/nano-sim:latest python -m nano_signal_simulator simulate -h
+  chobits323/nano-sim:v1.1 python -m nano_signal_simulator simulate -h
 ```
 
 ### Subcommand Options
