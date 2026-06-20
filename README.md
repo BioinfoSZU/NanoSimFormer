@@ -586,13 +586,13 @@ We use [bonito](https://github.com/nanoporetech/bonito) for loading official ONT
 Please cite our publication if you use `NanoSimFormer` in your work:
 
 ```bibtex
-@article{nanosimformer,
-  title={NanoSimFormer: An end-to-end Transformer-based simulator for nanopore sequencing signal data},
-  author={Xie, Shaohui and Ding, Lulu and Liu, Ling and Zhu, Zexuan},
-  journal={bioRxiv},
-  pages={2026--01},
+@article{xie2026nanosimformer,
+  title={NanoSimFormer: an end-to-end Transformer-based nanopore signal simulator with basecaller guidance},
+  author={Xie, Shaohui and Ding, Lulu and Liu, Ling and Ong, Yew Soon and Li, Jianqiang and Zhu, Zexuan},
+  journal={Bioinformatics},
+  pages={btag402},
   year={2026},
-  publisher={Cold Spring Harbor Laboratory}
+  publisher={Oxford University Press}
 }
 ```
 
